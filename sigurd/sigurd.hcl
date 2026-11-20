@@ -2,7 +2,7 @@ locals {
   strg = "/mnt/jfs/sigurd"
 
   image = {
-    sigurd     = "ghcr.io/cycneuramus/containers:sigurd-20261106.1505"
+    sigurd     = "ghcr.io/cycneuramus/containers:sigurd-20261120.1946"
     signal-api = "docker.io/bbernhard/signal-cli-rest-api:0.102"
   }
 }
@@ -75,7 +75,7 @@ job "sigurd" {
       user   = "1000:1000"
 
       resources {
-        memory_max = 8192
+        memory_max = 2048
       }
 
       template {
