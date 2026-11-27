@@ -3,7 +3,7 @@ locals {
   redis = "/mnt/nas/apps/caddy"
 
   image = {
-    caddy  = "ghcr.io/cycneuramus/containers:caddy-2.11.9"
+    caddy  = "ghcr.io/cycneuramus/containers:2.11.9-caddy"
     valkey = "docker.io/valkey/valkey:9.2-alpine"
   }
 }

@@ -1,6 +1,6 @@
 locals {
   strg     = "/mnt/jfs/diogenes"
-  image    = "ghcr.io/cycneuramus/containers:diogenes-20261106.1503"
+  image    = "ghcr.io/cycneuramus/containers:20261127.0828-diogenes"
   datapath = split("=", chomp(file("datapath.env")))[1]
 }
 

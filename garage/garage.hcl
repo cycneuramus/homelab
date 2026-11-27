@@ -8,8 +8,9 @@ job "garage" {
     count = 3
 
     constraint {
-      attribute = "${meta.s3}"
-      value     = "true"
+      attribute = "${attr.unique.hostname}"
+      operator  = "set_contains_any"
+      value     = "apex,ambi,horreum"
     }
 
     constraint {

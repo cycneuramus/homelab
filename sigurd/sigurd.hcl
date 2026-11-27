@@ -2,7 +2,7 @@ locals {
   strg = "/mnt/jfs/sigurd"
 
   image = {
-    sigurd     = "ghcr.io/cycneuramus/containers:sigurd-20261120.1946"
+    sigurd     = "ghcr.io/cycneuramus/containers:20261127.0810-sigurd"
     signal-api = "docker.io/bbernhard/signal-cli-rest-api:0.102"
   }
 }
