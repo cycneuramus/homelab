@@ -1,6 +1,6 @@
 locals {
   strg  = "/mnt/jfs/rustical"
-  image = "ghcr.io/lennart-k/rustical:0.19.2"
+  image = "ghcr.io/lennart-k/rustical:0.20.1"
 }
 
 job "rustical" {
