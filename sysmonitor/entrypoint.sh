@@ -27,6 +27,7 @@ log() {
 
 push() {
 	local this_push="$HOSTNAME: $1"
+	pushed=1
 
 	if [[ "$this_push" != "$latest_push" ]]; then
 		log "INFO" "Issue encountered; pushing notification..."
@@ -131,9 +132,13 @@ trap 'push "Sysmonitor job encountered an error on line $LINENO: $BASH_COMMAND"'
 log "INFO" "Starting monitor"
 
 while sleep $CHECK_INTERVAL; do
+	pushed=0
 	load
 	disk
 	mounts
 	systemd
 	oom
+	if ((pushed == 0)); then
+		latest_push=""
+	fi
 done
