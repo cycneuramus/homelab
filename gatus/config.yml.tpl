@@ -41,319 +41,126 @@ service-endpoint: &services
       success-threshold: 2
 
 endpoints:
-
-{{- define "databases" -}}
-etcd
-postgres-ambi
-postgres-apex
-postgres-horreum
-valkey
+{{- define "endpoints" -}}
+01. Nomad nodes|apex|node|10.10.10.10
+01. Nomad nodes|ambi|node|10.10.10.11
+01. Nomad nodes|horreum|node|10.10.10.12
+02. Databases|etcd|svc
+02. Databases|postgres-ambi|svc
+02. Databases|postgres-apex|svc
+02. Databases|postgres-horreum|svc
+02. Databases|valkey|svc
+03. Network|caddy-ambi|svc
+03. Network|caddy-apex|svc
+03. Network|caddy-horreum|svc
+03. Network|caddy-redis|svc
+03. Network|coredns-ambi|svc
+03. Network|coredns-apex|svc
+03. Network|coredns-horreum|svc
+03. Network|haproxy-ambi|svc
+03. Network|haproxy-apex|svc
+03. Network|haproxy-horreum|svc
+04. Storage|s3-ambi|svc
+04. Storage|s3-apex|svc
+04. Storage|s3-horreum|svc
+05. Security|auth|svc
+05. Security|fmd|svc
+05. Security|honeypot|svc
+05. Security|vaultwarden|svc
+06. Monitoring|beszel|svc
+06. Monitoring|cloudflare-ddns|job
+06. Monitoring|ghrm|svc
+06. Monitoring|sysmonitor|job
+07. Proxying|ai|svc
+07. Proxying|change|svc
+07. Proxying|kutt|svc
+07. Proxying|libreddit|svc
+07. Proxying|search|svc
+08. Communication|imaps|svc
+08. Communication|matrix|svc
+08. Communication|mirotalk|job
+08. Communication|ntfy|svc
+08. Communication|signal-api|svc
+08. Communication|signal-bridge|svc
+08. Communication|sigurd|job
+08. Communication|smtp|svc
+08. Communication|smtps|svc
+08. Communication|stalwart|svc
+08. Communication|turn|tcp|${TURN_IP}:3478
+08. Communication|whatsapp-bridge|svc
+09. Personal|dbh|svc
+09. Personal|diogenes|svc
+09. Personal|fitness|svc
+09. Personal|grocy|svc
+09. Personal|hass|svc
+09. Personal|immich|svc
+09. Personal|mood|svc
+09. Personal|pin|svc
+09. Personal|resume|svc
+09. Personal|resume-backend|svc
+09. Personal|rss|svc
+10. Collaboration|collabora|svc
+10. Collaboration|dav|svc
+10. Collaboration|gickup|job
+10. Collaboration|gist|svc
+10. Collaboration|git|svc
+10. Collaboration|ihatemoney|svc
+10. Collaboration|opencloud|svc
+10. Collaboration|polls|svc
+10. Collaboration|transfer|svc
+11. Entertainment|audiobooks|svc
+11. Entertainment|books|svc
+11. Entertainment|games|svc
+11. Entertainment|jellyfin|svc
+11. Entertainment|koito|svc
+11. Entertainment|multi-scrobbler|svc
+11. Entertainment|navidrome|svc
+11. Entertainment|roms|svc
+11. Entertainment|tm|svc
+12. Curation|bazarr|svc
+12. Curation|beets|svc
+12. Curation|explo|svc
+12. Curation|jellyseerr|svc
+12. Curation|prowlarr|svc
+12. Curation|radarr|svc
+12. Curation|sabnzbd|svc
+12. Curation|shelfmark|svc
+12. Curation|sonarr|svc
+12. Curation|soulseek|svc
+12. Curation|torrent|svc
+12. Curation|unmanic|svc
+12. Curation|wizarr|svc
 {{- end -}}
 
-{{- define "network" -}}
-caddy-ambi
-caddy-apex
-caddy-horreum
-caddy-redis
-coredns-ambi
-coredns-apex
-coredns-horreum
-haproxy-ambi
-haproxy-apex
-haproxy-horreum
-{{- end -}}
-
-{{- define "storage" -}}
-s3-ambi
-s3-apex
-s3-horreum
-{{- end -}}
-
-{{- define "security" -}}
-auth
-fmd
-honeypot
-vaultwarden
-{{- end -}}
-
-{{- define "monitoring" -}}
-beszel
-ghrm
-{{- end -}}
-
-{{- define "proxying" -}}
-ai
-change
-kutt
-libreddit
-search
-{{- end -}}
-
-{{- define "communication" -}}
-imaps
-matrix
-ntfy
-signal-api
-signal-bridge
-smtp
-smtps
-stalwart
-whatsapp-bridge
-{{- end -}}
-
-{{- define "personal" -}}
-dbh
-diogenes
-fitness
-grocy
-hass
-immich
-mood
-pin
-resume
-resume-backend
-rss
-{{- end -}}
-
-{{- define "collaboration" -}}
-collabora
-dav
-gist
-git
-ihatemoney
-opencloud
-polls
-transfer
-{{- end -}}
-
-{{- define "entertainment" -}}
-audiobooks
-books
-games
-jellyfin
-koito
-multi-scrobbler
-navidrome
-roms
-tm
-{{- end -}}
-
-{{- define "curation" -}}
-bazarr
-beets
-explo
-jellyseerr
-prowlarr
-radarr
-sabnzbd
-shelfmark
-sonarr
-soulseek
-torrent
-unmanic
-wizarr
-{{- end -}}
-
-{{- define "nomadOnly" -}}
-cloudflare-ddns|06. Monitoring
-gickup|10. Collaboration
-mirotalk|08. Communication
-sigurd|08. Communication
-sysmonitor|06. Monitoring
-{{- end }}
-
-{{ range $line := executeTemplate "nomadOnly" | split "\n" -}}
-{{- if ne $line "" -}}
-{{- $parts := split "|" $line -}}
-{{- $job := index $parts 0 -}}
-{{- $group := index $parts 1 }}
-  - name: {{ $job }}
+{{ range executeTemplate "endpoints" | split "\n" -}}
+{{- $p := split "|" . -}}
+{{- if ge (len $p) 3 -}}
+{{- $group := index $p 0 -}}
+{{- $name := index $p 1 -}}
+{{- $kind := index $p 2 -}}
+{{- $arg := "" -}}
+{{- if eq (len $p) 4 }}{{ $arg = index $p 3 }}{{ end }}
+  - name: {{ $name }}
     !!merge <<: *services
     group: {{ $group }}
-    url: http://{{ env "attr.unique.network.ip-address" }}:4646/v1/job/{{ $job }}/summary
+{{- if eq $kind "svc" }}
+{{- $url := "tcp://localhost:1111" }}
+{{- range nomadService 1 (env "NOMAD_ALLOC_ID") $name }}
+{{- $url = printf "tcp://%s:%d" .Address .Port }}
+{{- end }}
+    url: {{ $url }}
+{{- else if eq $kind "job" }}
+    url: http://{{ env "attr.unique.network.ip-address" }}:4646/v1/job/{{ $name }}/summary
     conditions:
       - "[STATUS] == 200"
-      - "[BODY].Summary.{{ $job }}.Running >= 1"
-      - "[BODY].Summary.{{ $job }}.Lost == 0"
-{{- end }}
-{{ end }}
-
-  - name: turn
-    !!merge <<: *services
-    group: 08. Communication
-    url: tcp://${TURN_IP}:3478
-
-  - name: apex
-    !!merge <<: *services
-    group: 01. Nomad nodes
-    url: http://10.10.10.10:4646/v1/agent/health
+      - "[BODY].Summary.{{ $name }}.Running >= 1"
+      - "[BODY].Summary.{{ $name }}.Lost == 0"
+{{- else if eq $kind "node" }}
+    url: http://{{ $arg }}:4646/v1/agent/health
     conditions:
       - "[STATUS] == 200"
-
-  - name: ambi
-    !!merge <<: *services
-    group: 01. Nomad nodes
-    url: http://10.10.10.11:4646/v1/agent/health
-    conditions:
-      - "[STATUS] == 200"
-
-  - name: horreum
-    !!merge <<: *services
-    group: 01. Nomad nodes
-    url: http://10.10.10.12:4646/v1/agent/health
-    conditions:
-      - "[STATUS] == 200"
-
-{{ range $service := executeTemplate "databases" | split "\n" -}}
-{{- $allocID := env "NOMAD_ALLOC_ID" -}}
-{{- $upstream := nomadService 1 $allocID $service }}
-  - name: {{ $service }}
-    !!merge <<: *services
-    group: 02. Databases
-{{- if $upstream -}}
-{{- range $upstream }}
-    url: tcp://{{ .Address }}:{{ .Port }}{{ end }}
-{{- else }}
-    url: tcp://localhost:1111
+{{- else if eq $kind "tcp" }}
+    url: tcp://{{ $arg }}
 {{- end }}
-{{ end }}
-
-{{ range $service := executeTemplate "network" | split "\n" -}}
-{{- $allocID := env "NOMAD_ALLOC_ID" -}}
-{{- $upstream := nomadService 1 $allocID $service }}
-  - name: {{ $service }}
-    !!merge <<: *services
-    group: 03. Network
-{{- if $upstream -}}
-{{- range $upstream }}
-    url: tcp://{{ .Address }}:{{ .Port }}{{ end }}
-{{- else }}
-    url: tcp://localhost:1111
+{{ end -}}
 {{- end }}
-{{ end }}
-
-{{ range $service := executeTemplate "storage" | split "\n" -}}
-{{- $allocID := env "NOMAD_ALLOC_ID" -}}
-{{- $upstream := nomadService 1 $allocID $service }}
-  - name: {{ $service }}
-    !!merge <<: *services
-    group: 04. Storage
-{{- if $upstream -}}
-{{- range $upstream }}
-    url: tcp://{{ .Address }}:{{ .Port }}{{ end }}
-{{- else }}
-    url: tcp://localhost:1111
-{{- end }}
-{{ end }}
-
-{{ range $service := executeTemplate "security" | split "\n" -}}
-{{- $allocID := env "NOMAD_ALLOC_ID" -}}
-{{- $upstream := nomadService 1 $allocID $service }}
-  - name: {{ $service }}
-    !!merge <<: *services
-    group: 05. Security
-{{- if $upstream -}}
-{{- range $upstream }}
-    url: tcp://{{ .Address }}:{{ .Port }}{{ end }}
-{{- else }}
-    url: tcp://localhost:1111
-{{- end }}
-{{ end }}
-
-{{ range $service := executeTemplate "monitoring" | split "\n" -}}
-{{- $allocID := env "NOMAD_ALLOC_ID" -}}
-{{- $upstream := nomadService 1 $allocID $service }}
-  - name: {{ $service }}
-    !!merge <<: *services
-    group: 06. Monitoring
-{{- if $upstream -}}
-{{- range $upstream }}
-    url: tcp://{{ .Address }}:{{ .Port }}{{ end }}
-{{- else }}
-    url: tcp://localhost:1111
-{{- end }}
-{{ end }}
-
-{{ range $service := executeTemplate "proxying" | split "\n" -}}
-{{- $allocID := env "NOMAD_ALLOC_ID" -}}
-{{- $upstream := nomadService 1 $allocID $service }}
-  - name: {{ $service }}
-    !!merge <<: *services
-    group: 07. Proxying
-{{- if $upstream -}}
-{{- range $upstream }}
-    url: tcp://{{ .Address }}:{{ .Port }}{{ end }}
-{{- else }}
-    url: tcp://localhost:1111
-{{- end }}
-{{ end }}
-
-{{ range $service := executeTemplate "communication" | split "\n" -}}
-{{- $allocID := env "NOMAD_ALLOC_ID" -}}
-{{- $upstream := nomadService 1 $allocID $service }}
-  - name: {{ $service }}
-    !!merge <<: *services
-    group: 08. Communication
-{{- if $upstream -}}
-{{- range $upstream }}
-    url: tcp://{{ .Address }}:{{ .Port }}{{ end }}
-{{- else }}
-    url: tcp://localhost:1111
-{{- end }}
-{{ end }}
-
-{{ range $service := executeTemplate "personal" | split "\n" -}}
-{{- $allocID := env "NOMAD_ALLOC_ID" -}}
-{{- $upstream := nomadService 1 $allocID $service }}
-  - name: {{ $service }}
-    !!merge <<: *services
-    group: 09. Personal
-{{- if $upstream -}}
-{{- range $upstream }}
-    url: tcp://{{ .Address }}:{{ .Port }}{{ end }}
-{{- else }}
-    url: tcp://localhost:1111
-{{- end }}
-{{ end }}
-
-{{ range $service := executeTemplate "collaboration" | split "\n" -}}
-{{- $allocID := env "NOMAD_ALLOC_ID" -}}
-{{- $upstream := nomadService 1 $allocID $service }}
-  - name: {{ $service }}
-    !!merge <<: *services
-    group: 10. Collaboration
-{{- if $upstream -}}
-{{- range $upstream }}
-    url: tcp://{{ .Address }}:{{ .Port }}{{ end }}
-{{- else }}
-    url: tcp://localhost:1111
-{{- end }}
-{{ end }}
-
-{{ range $service := executeTemplate "entertainment" | split "\n" -}}
-{{- $allocID := env "NOMAD_ALLOC_ID" -}}
-{{- $upstream := nomadService 1 $allocID $service }}
-  - name: {{ $service }}
-    !!merge <<: *services
-    group: 11. Entertainment
-{{- if $upstream -}}
-{{- range $upstream }}
-    url: tcp://{{ .Address }}:{{ .Port }}{{ end }}
-{{- else }}
-    url: tcp://localhost:1111
-{{- end }}
-{{ end }}
-
-{{ range $service := executeTemplate "curation" | split "\n" -}}
-{{- $allocID := env "NOMAD_ALLOC_ID" -}}
-{{- $upstream := nomadService 1 $allocID $service }}
-  - name: {{ $service }}
-    !!merge <<: *services
-    group: 12. Curation
-{{- if $upstream -}}
-{{- range $upstream }}
-    url: tcp://{{ .Address }}:{{ .Port }}{{ end }}
-{{- else }}
-    url: tcp://localhost:1111
-{{- end }}
-{{ end }}
