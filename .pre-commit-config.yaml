@@ -3,3 +3,11 @@ repos:
     rev: v8.30.1
     hooks:
       - id: gitleaks
+  - repo: local
+    hooks:
+      - id: nomad-fmt
+        name: Nomad formatting
+        entry: nomad fmt -recursive .
+        language: system
+        files: \.hcl$
+        pass_filenames: false
