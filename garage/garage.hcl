@@ -83,6 +83,22 @@ job "garage" {
         provider     = "nomad"
         address_mode = "host"
         tags         = ["private"]
+
+        check {
+          type     = "http"
+          port     = "admin"
+          path     = "/health"
+          interval = "5s"
+          timeout  = "2s"
+        }
+      }
+
+      service {
+        name         = "garage-${attr.unique.hostname}"
+        port         = "admin"
+        provider     = "nomad"
+        address_mode = "host"
+        tags         = ["local"]
       }
 
       template {

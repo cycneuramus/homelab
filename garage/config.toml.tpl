@@ -18,4 +18,4 @@ api_bind_addr = "[::]:{{ env "NOMAD_PORT_s3" }}"
 root_domain = ".s3.garage"
 
 [admin]
-api_bind_addr = "0.0.0.0:3903"
+api_bind_addr = "0.0.0.0:{{ env "NOMAD_PORT_admin" }}"
