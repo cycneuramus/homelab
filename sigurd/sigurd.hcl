@@ -2,7 +2,7 @@ locals {
   strg = "/mnt/jfs/sigurd"
 
   image = {
-    sigurd     = "ghcr.io/cycneuramus/containers:20261127.0810-sigurd"
+    sigurd     = "ghcr.io/cycneuramus/containers:20261202.0934-sigurd"
     signal-api = "docker.io/bbernhard/signal-cli-rest-api:0.102"
   }
 }
@@ -94,28 +94,6 @@ job "sigurd" {
           "${local.strg}/music:/music",
           "${local.strg}/bot:/home/sigurd/bot",
           # "${local.strg}/signald:/signald",
-        ]
-      }
-    }
-
-    task "cron" {
-      driver = "podman"
-      user   = "1000:1000"
-
-      template {
-        data        = file("app.env")
-        destination = "env"
-        env         = true
-      }
-
-      config {
-        image   = "${local.image.sigurd}"
-        command = "cron"
-
-        userns = "keep-id"
-
-        volumes = [
-          "${local.strg}/bot:/home/sigurd/bot",
         ]
       }
     }
