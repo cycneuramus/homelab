@@ -13,11 +13,6 @@ job "kutt" {
         host_network = "private"
       }
 
-      port "db" {
-        to           = 5432
-        host_network = "private"
-      }
-
       port "redis" {
         to           = 6379
         host_network = "private"
