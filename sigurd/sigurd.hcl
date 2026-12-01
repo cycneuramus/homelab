@@ -44,12 +44,12 @@ job "sigurd" {
         env         = true
       }
 
-      template {
-        data        = file("signal-api-entrypoint.sh")
-        destination = "/local/entrypoint.sh"
-        perms       = 755
-      }
-
+      # template {
+      #   data        = file("signal-api-entrypoint.sh")
+      #   destination = "/local/entrypoint.sh"
+      #   perms       = 755
+      # }
+      #
       config {
         image = "${local.image.signal-api}"
         ports = ["signal-api"]
