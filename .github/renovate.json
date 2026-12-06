@@ -235,6 +235,10 @@
       "changelogUrl": "https://github.com/haproxy/haproxy/blob/master/CHANGELOG"
     },
     {
+      "matchDepNames": "docker.io/dutchcoders/transfer.sh",
+      "changelogUrl": "https://github.com/dutchcoders/transfer.sh/releases"
+    },
+    {
       "matchDepNames": "ghcr.io/bookorbit/bookorbit",
       "changelogUrl": "https://github.com/bookorbit/bookorbit/releases"
     }
