@@ -1,6 +1,6 @@
 locals {
   strg  = pathexpand("~/.local/share/home-assistant")
-  image = "ghcr.io/home-assistant/home-assistant:2026.11.3"
+  image = "ghcr.io/home-assistant/home-assistant:2026.12.0"
 }
 
 job "home-assistant" {

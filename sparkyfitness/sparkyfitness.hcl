@@ -1,7 +1,7 @@
 locals {
   image = {
-    backend  = "ghcr.io/codewithcj/sparkyfitness-server:v1.12.1"
-    frontend = "ghcr.io/codewithcj/sparkyfitness-frontend:v1.12.1"
+    backend  = "ghcr.io/codewithcj/sparkyfitness-server:v1.13.2"
+    frontend = "ghcr.io/codewithcj/sparkyfitness-frontend:v1.13.2"
   }
 }
 

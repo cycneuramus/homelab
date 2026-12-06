@@ -1,5 +1,5 @@
 locals {
-  image = "docker.io/haproxy:3.4-alpine"
+  image = "docker.io/haproxy:3.5-alpine"
 }
 
 job "haproxy" {

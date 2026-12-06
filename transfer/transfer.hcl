@@ -1,6 +1,6 @@
 locals {
   strg  = "/mnt/jfs/transfer"
-  image = "docker.io/dutchcoders/transfer.sh:v1.6.1"
+  image = "docker.io/dutchcoders/transfer.sh:v1.7.0"
 }
 
 job "transfer" {
