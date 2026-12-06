@@ -17,7 +17,7 @@ job "gameyfin" {
 
     task "gameyfin" {
       driver = "podman"
-      user   = "0:0"
+      user   = "1000:1000"
 
       resources {
         memory_max = 4096
@@ -47,7 +47,7 @@ job "gameyfin" {
         image = "${local.image}"
         ports = ["http"]
 
-        # userns = "keep-id"
+        userns = "keep-id"
 
         entrypoint = [
           "/local/entrypoint.sh"
@@ -57,6 +57,7 @@ job "gameyfin" {
           "${local.strg}/db:/opt/gameyfin/db",
           "${local.strg}/data:/opt/gameyfin/data",
           "${local.strg}/plugindata:/opt/gameyfin/plugindata",
+          "${local.strg}/plugins:/opt/gameyfin/plugins",
           "${local.logs}:/opt/gameyfin/logs",
           "${local.nas}:/games",
         ]

@@ -2,15 +2,15 @@
 set -e
 
 # Optional UID/GID remapping for mounted volumes
-PUID=${PUID:-}
-PGID=${PGID:-}
-
-if [ -n "$PGID" ]; then
-	groupmod -o -g "$PGID" gameyfin
-fi
-if [ -n "$PUID" ]; then
-	usermod -o -u "$PUID" gameyfin
-fi
+# PUID=${PUID:-}
+# PGID=${PGID:-}
+#
+# if [ -n "$PGID" ]; then
+# 	groupmod -o -g "$PGID" gameyfin
+# fi
+# if [ -n "$PUID" ]; then
+# 	usermod -o -u "$PUID" gameyfin
+# fi
 
 # Only fix ownership on writable dirs when remapping is requested
 # if [ -n "$PUID$PGID" ]; then
@@ -52,8 +52,8 @@ DEFAULT_JVM_OPTS="\
   -Xss512k"
 
 # Append AOT Cache flag if a non-empty training cache file exists
-if [ -s /opt/gameyfin/app.aot ]; then
-	DEFAULT_JVM_OPTS="${DEFAULT_JVM_OPTS} -XX:AOTCache=/opt/gameyfin/app.aot"
+if [[ -s /usr/lib/gameyfin/app.aot ]]; then
+	DEFAULT_JVM_OPTS="${DEFAULT_JVM_OPTS} -XX:AOTCache=/usr/lib/gameyfin/app.aot"
 fi
 
 # Two env-var options for users (set in docker-compose "environment:"):
@@ -93,4 +93,4 @@ if [[ -n "${JEMALLOC}" ]]; then
 	export MALLOC_CONF="${MALLOC_CONF:-background_thread:true,dirty_decay_ms:5000,muzzy_decay_ms:5000,narenas:2}"
 fi
 
-exec gosu gameyfin:gameyfin java -Djava.net.preferIPv4Stack=true -jar /usr/lib/gameyfin/application.jar
+exec java -Djava.net.preferIPv4Stack=true -jar /usr/lib/gameyfin/application.jar
