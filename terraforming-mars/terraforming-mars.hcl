@@ -27,7 +27,7 @@ job "terraforming-mars" {
         port         = "http"
         provider     = "nomad"
         address_mode = "host"
-        tags         = ["public"]
+        tags         = ["public", "auth"]
       }
 
       env {

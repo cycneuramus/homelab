@@ -40,87 +40,39 @@
     metrics
 
     layer4 {
-        :22 {
-            route {
-                proxy {
-                    proxy_protocol v2
-                    {{- $upstream := nomadService "honeypot-ssh" -}}
-                    {{- if $upstream -}}
-                    {{- range $upstream }}
-                    upstream {{ .Address }}:{{ .Port }}{{ end }}
-                    {{- else }}
-                    upstream localhost:1111
-                    {{- end }}
-                }
-            }
-        }
-
-        :25 {
-            route {
-                proxy {
-                    proxy_protocol v2
-                    {{- $upstream := nomadService "smtp" -}}
-                    {{- if $upstream -}}
-                    {{- range $upstream }}
-                    upstream {{ .Address }}:{{ .Port }}{{ end }}
-                    {{- else }}
-                    upstream localhost:1111
-                    {{- end }}
-                }
-            }
-        }
-
-        :465 {
+        {{- range parseJSON `[{"p":"22","s":"honeypot-ssh"},{"p":"25","s":"smtp"},{"p":"465","s":"smtps","tls":true},{"p":"993","s":"imaps","tls":true}]` }}
+        :{{ .p }} {
+            {{- if .tls }}
             @secure tls sni mail.{$DOMAIN}
-            route @secure {
-                # tls
+            {{- end }}
+            route {{ if .tls }}@secure {{ end }}{
                 proxy {
                     proxy_protocol v2
-                    {{- $upstream := nomadService "smtps" -}}
-                    {{- if $upstream -}}
-                    {{- range $upstream }}
-                    upstream {{ .Address }}:{{ .Port }}{{ end }}
+                    {{- range nomadService .s }}
+                    upstream {{ .Address }}:{{ .Port }}
                     {{- else }}
                     upstream localhost:1111
                     {{- end }}
                 }
             }
         }
-
-        :993 {
-            @secure tls sni mail.{$DOMAIN}
-            route @secure {
-                # tls
-                proxy {
-                    proxy_protocol v2
-                    {{- $upstream := nomadService "imaps" -}}
-                    {{- if $upstream -}}
-                    {{- range $upstream }}
-                    upstream {{ .Address }}:{{ .Port }}{{ end }}
-                    {{- else }}
-                    upstream localhost:1111
-                    {{- end }}
-                }
-            }
-        }
+        {{- end }}
     }
 }
 
-(access-control) {
-    # @geofilter {
-    #   not maxmind_geolocation {
-    #       db_path "/etc/caddy/GeoLite2-Country.mmdb"
-    #       deny_countries {$DENIED_COUNTRIES}
-    #   }
-    #   not remote_ip {$IP_SELF}
-    # }
+(common) {
+    encode zstd gzip
 
-    @ai-crawlers {
-        header_regexp User-Agent "(?i)(Bytespider|CCBot|Diffbot|FacebookBot|Google-Extended|GPTBot|omgili|anthropic-ai|Claude-Web|ClaudeBot|cohere-ai)"
+    log {
+        output file /var/log/access.log {
+            roll_keep 1
+            roll_keep_for 7d
+        }
     }
 
-        # header_regexp User-Agent "(?i)(AI2Bot|Ai2Bot\-Dolma|aiHitBot|Amazonbot|Andibot|anthropic\-ai|Applebot|Applebot\-Extended|Awario|bedrockbot|Brightbot\ 1\.0|Bytespider|CCBot|ChatGPT\-User|Claude\-SearchBot|Claude\-User|Claude\-Web|ClaudeBot|cohere\-ai|cohere\-training\-data\-crawler|Cotoyogi|Crawlspace|Datenbank\ Crawler|Devin|Diffbot|DuckAssistBot|Echobot\ Bot|EchoboxBot|FacebookBot|facebookexternalhit|Factset_spyderbot|FirecrawlAgent|FriendlyCrawler|Gemini\-Deep\-Research|Google\-CloudVertexBot|Google\-Extended|GoogleOther|GoogleOther\-Image|GoogleOther\-Video|GPTBot|iaskspider/2\.0|ICC\-Crawler|ImagesiftBot|img2dataset|ISSCyberRiskCrawler|Kangaroo\ Bot|meta\-externalagent|Meta\-ExternalAgent|meta\-externalfetcher|Meta\-ExternalFetcher|MistralAI\-User|MistralAI\-User/1\.0|MyCentralAIScraperBot|netEstate\ Imprint\ Crawler|NovaAct|OAI\-SearchBot|omgili|omgilibot|Operator|PanguBot|Panscient|panscient\.com|Perplexity\-User|PerplexityBot|PetalBot|PhindBot|Poseidon\ Research\ Crawler|QualifiedBot|QuillBot|quillbot\.com|SBIntuitionsBot|Scrapy|SemrushBot\-OCOB|SemrushBot\-SWA|Sidetrade\ indexer\ bot|SummalyBot|Thinkbot|TikTokSpider|Timpibot|VelenPublicWebCrawler|WARDBot|Webzio\-Extended|wpbot|YandexAdditional|YandexAdditionalBot|YouBot)"
-
+    @ai-crawlers {
+        header_regexp User-Agent "(?i)(Bytespider|CCBot|Diffbot|FacebookBot|Google-Extended|GPTBot|omgili|anthropic-ai|Claude-Web|ClaudeBot|cohere-ai|Amazonbot|Applebot-Extended|PerplexityBot|meta-externalagent|ImagesiftBot|Timpibot|YouBot)"
+    }
     handle @ai-crawlers {
         abort
     }
@@ -129,74 +81,31 @@
         expression `{access} == "local"`
         not remote_ip {$IP_SELF}
     }
-    respond @local-only "Not found" 404 {
-        close
+    #NOTE: `handle`, not `respond`: handle blocks run before respond, so the
+    # handle-based quirks below would otherwise bypass these checks!
+    handle @local-only {
+        respond "Not found" 404 {
+            close
+        }
     }
 
     @unknown expression `{upstream} == "unknown"`
-    respond @unknown "Not found" 404 {
-        close
-    }
-}
-
-(auth) {
-    @auth{args[0]} {
-        expression `{labels.2} == "{args[0]}"`
-        not remote_ip {$IP_SELF}
-    }
-
-    route @auth{args[0]} {
-        {{- $upstream := nomadService "auth" -}}
-        {{- if $upstream -}}
-        {{- range $upstream }}
-        forward_auth {{ .Address }}:{{ .Port }}{{ end }} {
-        {{- else }}
-        forward_auth localhost:1111 { {{- end }}
-            uri /api/auth/caddy
-            # voidauth
-            # uri /api/authz/forward-auth
-            # copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
-
+    handle @unknown {
+        respond "Not found" 404 {
+            close
         }
     }
-}
 
-(logging) {
-    log {
-        # format formatted
-        output file /var/log/access.log {
-            roll_keep 1
-            roll_keep_for 7d
-        }
-    }
-}
-
-(loadbalance) {
-    @{args[0]} expression `{labels.2} == "{args[0]}"`
-    route @{args[0]} {
-        reverse_proxy {args[1:]} {
-            # lb_policy first
-            lb_policy client_ip_hash
-            lb_retries 2
-            lb_try_duration 10s
-            fail_duration 30s
-        }
-    }
-}
-
-(security) {
-    @security expression `!({labels.2}.matches("^(nextcloud|opencloud|wopi)$"))`
-    route @security {
-        header {
-            Permissions-Policy interest-cohort=()
-            Strict-Transport-Security "max-age=31536000;"
-            X-Content-Type-Options "nosniff"
-            X-Frame-Options "SAMEORIGIN"
-            X-Robots-Tag "none"
-            X-Permitted-Cross-Domain-Policies "none"
-            X-XSS-Protection "1; mode=block"
-            Referrer-Policy "no-referrer-when-downgrade"
-        }
+    header {
+        # defaults (?): the app's own value wins
+        ?X-Frame-Options "SAMEORIGIN"
+        ?Referrer-Policy "no-referrer-when-downgrade"
+        ?X-Content-Type-Options "nosniff"
+        ?Permissions-Policy interest-cohort=()
+        ?X-Permitted-Cross-Domain-Policies "none"
+        # forced (>): always ours
+        >Strict-Transport-Security "max-age=31536000;"
+        >X-Robots-Tag "none"
     }
 }
 
@@ -239,27 +148,6 @@
         @well-known-client path /.well-known/matrix/client
         respond @well-known-client `{"m.homeserver": {"base_url":"https://matrix.{$DOMAIN}"}}`
     }
-}
-
-(nextcloud-quirks) {
-    @nextcloud expression `{labels.2} == "nextcloud"`
-    redir @nextcloud https://opencloud.{$DOMAIN}{uri}
-    # route @nextcloud {
-    #     header Strict-Transport-Security max-age=31536000;
-
-    #     redir /.well-known/carddav /remote.php/dav 301
-    #     redir /.well-known/caldav /remote.php/dav 301
-
-    #     handle /push/* {
-    #         uri strip_prefix /push
-    #         import dynamic_srv nextcloud-push.default.service.nomad
-    #     }
-
-    #     @collabora path /hosting/discovery* /hosting/capabilities* /cool/* /browser/* /loleaflet/* /cool/adminws*
-    #     handle @collabora {
-    #         import dynamic_srv collabora.default.service.nomad
-    #     }
-    # }
 }
 
 (nomad-quirks) {
@@ -307,40 +195,35 @@
 }
 
 *.{$DOMAIN} {
-    map {labels.2} {upstream} {access} {
-        {{ $skip := parseJSON `["private"]` -}}
-        {{- range nomadServices -}}
-        {{- if containsNone $skip .Tags -}}
-        {{- $tag := "local" -}}
-        {{- if (.Tags | contains "public") -}}
-        {{- $tag = "public" -}}
-        {{- end -}}
-        {{ printf "%s %s.default.service.nomad %s" (.Name) (.Name) $tag }}
-        {{ end -}}
-        {{- end -}}
+    map {labels.2} {upstream} {access} {needs_auth} {
+        {{- range nomadServices }}
+        {{- if not (contains "private" .Tags) }}
+        {{ .Name }} {{ .Name }}.default.service.nomad {{ if contains "public" .Tags }}public{{ else }}local{{ end }} {{ if contains "auth" .Tags }}1{{ else }}0{{ end }}
+        {{- end }}
+        {{- end }}
 
-        nomad quirk local
-        s3 quirk local
-        pizza quirk public
-        stfn quirk public
+        nomad quirk local 0
+        s3 quirk local 0
+        pizza quirk public 0
+        stfn quirk public 0
 
-        default unknown local
+        default unknown local 0
     }
 
-    encode zstd gzip
+    import common
 
-    import logging
-    import access-control
-    import security
-
-    # import auth hannes
-    import auth mood
-    # import auth notes
-    import auth tm
+    @auth {
+        expression `{needs_auth} == "1"`
+        not remote_ip {$IP_SELF}
+    }
+    route @auth {
+        forward_auth {{ range nomadService "auth" }}{{ .Address }}:{{ .Port }} {{ else }}localhost:1111 {{ end }}{
+            uri /api/auth/caddy
+        }
+    }
 
     import libreddit-quirks
     import matrix-quirks
-    import nextcloud-quirks
     import nomad-quirks
     import s3-quirks
     import pizza-quirks
@@ -357,11 +240,18 @@
         default unknown local
     }
 
-    encode zstd gzip
+    import common
 
-    import logging
-    import access-control
-    import security
+    # transfer: Restrict landing page and uploads/deletes
+    @transfer-write {
+        expression `{labels.2} == "f" && ({path} == "/" || !({method} in ["GET", "HEAD"]))`
+        not remote_ip {$IP_SELF}
+    }
+    handle @transfer-write {
+        respond "Not found" 404 {
+            close
+        }
+    }
 
     import libreddit-quirks
 
@@ -379,11 +269,7 @@
         default public
     }
 
-    encode zstd gzip
-
-    import logging
-    import access-control
-    import security
+    import common
 
     import dynamic_srv kutt.default.service.nomad
 }
