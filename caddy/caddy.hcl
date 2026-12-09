@@ -132,8 +132,8 @@ job "caddy" {
         destination = "/local/Caddyfile"
         change_mode = "script"
         change_script {
-          command = "caddy"
-          args    = ["reload", "--config", "/local/Caddyfile", "--adapter", "caddyfile"]
+          command = "sh"
+          args    = ["-c", "caddy reload --address \"$NOMAD_IP_admin:$NOMAD_PORT_admin\" --config /local/Caddyfile --adapter caddyfile"]
         }
       }
 
@@ -150,8 +150,6 @@ job "caddy" {
           "honeypot-https",
           "admin"
         ]
-
-        force_pull = true
 
         network_mode = "host"
 

@@ -36,7 +36,7 @@
     # Ensure old connections are closed e.g. on Nomad redeploys
     grace_period 10s
 
-    admin :2019
+    admin {{ env "attr.unique.network.ip-address" }}:2019
     metrics
 
     layer4 {
