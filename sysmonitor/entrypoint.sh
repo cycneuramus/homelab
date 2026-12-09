@@ -11,7 +11,16 @@ NAS_SPACE_THRESHOLD_GB=5000
 TEMP_THRESHOLD=70
 HIGH_LOAD_TRIGGER_LIMIT=3
 
-TEMP_PATH=/sys/class/hwmon/hwmon2/temp1_input
+TEMP_PATH=""
+for hw in /sys/class/hwmon/hwmon*; do
+	case "$(cat "$hw/name" 2> /dev/null)" in
+		coretemp | k10temp | zenpower | cpu_thermal)
+			TEMP_PATH="$hw/temp1_input"
+			break
+			;;
+	esac
+done
+
 NEWLINE=$'\n'
 
 CHECK_INTERVAL=10m
@@ -31,7 +40,7 @@ push() {
 
 	if [[ "$this_push" != "$latest_push" ]]; then
 		log "INFO" "Issue encountered; pushing notification..."
-		curl \
+		curl --max-time 10 -fsS \
 			-H "Authorization: Bearer $PUSH_TOKEN" \
 			-H "Title: $HOSTNAME" \
 			-H "Priority: 2" \
@@ -46,7 +55,7 @@ load() {
 	cpu=$(mpstat 2 1 | awk '/Average/ {print int(100 - $NF)}')
 
 	if [[ -f "$TEMP_PATH" ]]; then
-		temp=$(sed 's/...$//' $TEMP_PATH)
+		temp=$(sed 's/...$//' "$TEMP_PATH")
 		sysinfo="CPU: $cpu%${NEWLINE}Temp: $temp°"
 	else
 		log "WARNING" "Temperature path ($TEMP_PATH) not found"
