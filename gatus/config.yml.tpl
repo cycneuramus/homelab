@@ -99,6 +99,7 @@ endpoints:
 09. Personal|resume|svc
 09. Personal|resume-backend|svc
 09. Personal|rss|svc
+09. Personal|timelimit|svc
 10. Collaboration|collabora|svc
 10. Collaboration|dav|svc
 10. Collaboration|gickup|job

@@ -5,11 +5,11 @@ locals {
   dl    = pathexpand("~/dl")
 
   image = {
-    sonarr   = "lscr.io/linuxserver/sonarr:4.0.20"
-    radarr   = "lscr.io/linuxserver/radarr:7.0.3"
-    bazarr   = "lscr.io/linuxserver/bazarr:1.6.2"
-    prowlarr = "lscr.io/linuxserver/prowlarr:3.1.0"
-    sabnzbd  = "lscr.io/linuxserver/sabnzbd:5.1.3"
+    sonarr   = "ghcr.io/linuxserver/sonarr:4.0.20"
+    radarr   = "ghcr.io/linuxserver/radarr:7.0.3"
+    bazarr   = "ghcr.io/linuxserver/bazarr:1.6.2"
+    prowlarr = "ghcr.io/linuxserver/prowlarr:3.1.0"
+    sabnzbd  = "ghcr.io/linuxserver/sabnzbd:5.1.3"
   }
 }
 
