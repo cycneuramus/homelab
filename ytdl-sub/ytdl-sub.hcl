@@ -3,7 +3,7 @@ locals {
   media = "/mnt/nas/media/tv/yt"
   dl    = pathexpand("~/dl/ytdl-sub")
 
-  image = "ghcr.io/jmbannon/ytdl-sub:2026.11.26"
+  image = "ghcr.io/jmbannon/ytdl-sub:2026.12.10"
 }
 
 job "ytdl-sub" {

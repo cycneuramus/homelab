@@ -1,6 +1,6 @@
 locals {
   strg  = "/mnt/jfs/signal-cli"
-  image = "ghcr.io/asamk/signal-cli:0.14.10-native"
+  image = "ghcr.io/asamk/signal-cli:0.14.11-native"
 }
 
 job "signal-cli-cron" {

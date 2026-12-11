@@ -1,7 +1,7 @@
 locals {
   strg = "/mnt/jfs/scrobble"
   image = {
-    multi-scrobbler = "ghcr.io/foxxmd/multi-scrobbler:0.21.4"
+    multi-scrobbler = "ghcr.io/foxxmd/multi-scrobbler:0.21.7"
     koito           = "docker.io/gabehf/koito:v0.3.2"
   }
 }

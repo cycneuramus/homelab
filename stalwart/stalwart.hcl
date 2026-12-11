@@ -1,5 +1,5 @@
 locals {
-  image = "ghcr.io/stalwartlabs/stalwart:v1.2.3"
+  image = "ghcr.io/stalwartlabs/stalwart:v1.2.4"
 }
 
 job "stalwart" {
