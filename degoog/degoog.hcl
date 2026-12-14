@@ -3,7 +3,7 @@ locals {
   sock = "..${NOMAD_ALLOC_DIR}/data"
 
   image = {
-    degoog = "ghcr.io/fccview/degoog:0.24.0"
+    degoog = "ghcr.io/degoog-org/degoog:1.3.0"
     valkey = "docker.io/valkey/valkey:9.2-alpine"
   }
 }
@@ -19,6 +19,7 @@ job "degoog" {
 
     task "degoog" {
       driver = "podman"
+      user   = "0:0"
 
       service {
         name         = "search"
@@ -37,6 +38,8 @@ job "degoog" {
       config {
         image = "${local.image.degoog}"
         ports = ["http"]
+
+        userns = "keep-id"
 
         volumes = [
           "${local.strg}:/app/data",
