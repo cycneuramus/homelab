@@ -7,9 +7,9 @@ locals {
   image = {
     sonarr   = "ghcr.io/linuxserver/sonarr:4.0.20"
     radarr   = "ghcr.io/linuxserver/radarr:7.0.3"
-    bazarr   = "ghcr.io/linuxserver/bazarr:1.6.2"
+    bazarr   = "ghcr.io/linuxserver/bazarr:1.6.3"
     prowlarr = "ghcr.io/linuxserver/prowlarr:3.1.0"
-    sabnzbd  = "ghcr.io/linuxserver/sabnzbd:5.1.3"
+    sabnzbd  = "ghcr.io/linuxserver/sabnzbd:5.2.0"
   }
 }
 

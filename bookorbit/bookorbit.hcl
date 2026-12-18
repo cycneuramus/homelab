@@ -1,6 +1,6 @@
 locals {
   strg  = "/mnt/jfs/bookorbit"
-  image = "ghcr.io/bookorbit/bookorbit:3.12.0"
+  image = "ghcr.io/bookorbit/bookorbit:3.13.0"
 }
 
 job "bookorbit" {

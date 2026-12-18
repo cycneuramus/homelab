@@ -3,8 +3,8 @@ locals {
   nas  = "/mnt/nas/apps"
 
   image = {
-    immich           = "ghcr.io/immich-app/immich-server:v3.4.2"
-    machine-learning = "ghcr.io/immich-app/immich-machine-learning:v3.4.2"
+    immich           = "ghcr.io/immich-app/immich-server:v3.4.3"
+    machine-learning = "ghcr.io/immich-app/immich-machine-learning:v3.4.3"
     valkey           = "docker.io/valkey/valkey:9.2-alpine"
   }
 }

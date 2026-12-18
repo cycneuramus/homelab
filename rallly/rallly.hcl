@@ -1,5 +1,5 @@
 locals {
-  image = "docker.io/lukevella/rallly:4.17"
+  image = "docker.io/lukevella/rallly:4.18"
 }
 
 job "rallly" {

@@ -1,7 +1,7 @@
 locals {
   strg = pathexpand("~/.local/share/patroni")
   image = {
-    etcd    = "gcr.io/etcd-development/etcd:v3.7.4"
+    etcd    = "gcr.io/etcd-development/etcd:v3.7.5"
     patroni = "ghcr.io/cycneuramus/containers:20261127.0829-patroni"
   }
 }

@@ -1,6 +1,6 @@
 locals {
   strg  = "/mnt/jfs/changedetection"
-  image = "ghcr.io/dgtlmoon/changedetection.io:0.71.2"
+  image = "ghcr.io/dgtlmoon/changedetection.io:0.71.4"
 }
 
 job "changedetection" {

@@ -1,5 +1,5 @@
 locals {
-  image = "ghcr.io/cooperspencer/gickup:0.10.47"
+  image = "ghcr.io/cooperspencer/gickup:0.10.48"
 }
 
 job "gickup" {

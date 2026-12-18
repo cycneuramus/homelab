@@ -1,5 +1,5 @@
 locals {
-  image = "ghcr.io/iamspido/github-release-monitor:v2.6.1"
+  image = "ghcr.io/iamspido/github-release-monitor:v2.6.2"
   strg  = "/mnt/jfs/ghrm"
 }
 

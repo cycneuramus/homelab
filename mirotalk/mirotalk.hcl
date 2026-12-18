@@ -1,5 +1,5 @@
 locals {
-  image = "docker.io/mirotalk/p2p@sha256:61633c27b2a0d2f62369669ca8f9b90a823f376f867e8e5ad25ad8ad8a642caa"
+  image = "docker.io/mirotalk/p2p@sha256:6b65767770355066d47e9722f46d605af3c8ce549819040308923166867c03d5"
 }
 
 job "mirotalk" {
