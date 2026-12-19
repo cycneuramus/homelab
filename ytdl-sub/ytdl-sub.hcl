@@ -1,6 +1,7 @@
 locals {
   strg  = "/mnt/jfs/ytdl-sub"
   media = "/mnt/nas/media/tv/yt"
+  pods  = "/mnt/nas/apps/podcasts"
   dl    = pathexpand("~/dl/ytdl-sub")
 
   image = "ghcr.io/jmbannon/ytdl-sub:2026.12.10"
@@ -55,6 +56,7 @@ job "ytdl-sub" {
           "${local.dl}:/dl",
           "${local.strg}:/logs",
           "${local.media}:/tv_shows",
+          "${local.pods}:/podcasts",
         ]
       }
     }

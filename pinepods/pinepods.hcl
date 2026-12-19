@@ -1,8 +1,9 @@
 locals {
-  strg = "/mnt/nas/apps/pinepods"
+  strg  = "/mnt/nas/apps/pinepods"
+  local = "/mnt/nas/apps/podcasts/ytdl-sub"
 
   image = {
-    pinepods = "docker.io/madeofpendletonwool/pinepods:0.9.2"
+    pinepods = "docker.io/madeofpendletonwool/pinepods:0.9.3"
     valkey   = "docker.io/valkey/valkey:9.2-alpine"
   }
 }
@@ -47,7 +48,8 @@ job "pinepods" {
 
         volumes = [
           "${local.strg}/downloads:/opt/pinepods/downloads",
-          "${local.strg}/backups:/opt/pinepods/backups"
+          "${local.strg}/backups:/opt/pinepods/backups",
+          "${local.local}:/opt/pinepods/local-media"
         ]
       }
     }
