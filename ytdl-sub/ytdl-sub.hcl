@@ -1,7 +1,7 @@
 locals {
   strg  = "/mnt/jfs/ytdl-sub"
   media = "/mnt/nas/media/tv/yt"
-  pods  = "/mnt/nas/apps/podcasts"
+  pods  = "/mnt/nas/apps/podcasts/ytdl-sub"
   dl    = pathexpand("~/dl/ytdl-sub")
 
   image = "ghcr.io/jmbannon/ytdl-sub:2026.12.10"
@@ -60,5 +60,27 @@ job "ytdl-sub" {
         ]
       }
     }
+
+    # TODO: after initial batch processing is done
+    # task "normalize" {
+    #   driver = "raw_exec"
+    #
+    #   lifecycle {
+    #     hook = "poststop"
+    #   }
+    #
+    #   template {
+    #     data        = file(pathexpand("~/bin/podcast-normalize.sh"))
+    #     destination = "local/podcast-normalize.sh"
+    #     perms       = 755
+    #   }
+    #
+    #   config {
+    #     command = "${NOMAD_TASK_DIR}/podcast-normalize.sh"
+    #     args = [
+    #       "${local.pods}", "${local.strg}/normalize.log",
+    #     ]
+    #   }
+    # }
   }
 }

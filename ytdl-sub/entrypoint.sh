@@ -44,6 +44,9 @@ ytdl-sub \
 	--config /local/config.yaml \
 	sub /local/subscriptions.yaml
 
-if ! grep -qi "No files changed" "$log"; then
+started=$(grep -c 'Beginning subscription download' "$log" || true)
+unchanged=$(grep -c 'No files changed for' "$log" || true)
+
+if ((unchanged < started)); then
 	push "New media may have been found"
 fi

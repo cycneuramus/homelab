@@ -1,8 +1,10 @@
 locals {
   strg = pathexpand("~/.local/share/patroni")
+  nas  = "/mnt/nas"
+
   image = {
     etcd    = "gcr.io/etcd-development/etcd:v3.7.5"
-    patroni = "ghcr.io/cycneuramus/containers:20261127.0829-patroni"
+    patroni = "ghcr.io/cycneuramus/containers:20261222.1017-patroni"
   }
 }
 
@@ -35,7 +37,6 @@ job "patroni" {
 
       template {
         data        = <<-EOF
-          ALLOW_NONE_AUTHENTICATION=yes
           ETCD_ADVERTISE_CLIENT_URLS=http://{{ env "NOMAD_ADDR_etcd_client"}}
           ETCD_DATA_DIR=/etcd-data
           ETCD_INITIAL_ADVERTISE_PEER_URLS=http://{{ env "NOMAD_ADDR_etcd_peer" }}
@@ -51,6 +52,10 @@ job "patroni" {
       config {
         image = "${local.image.etcd}"
         ports = ["etcd-peer", "etcd-client"]
+
+        volumes = [
+          "${local.nas}/apps/etcd:/etcd-data"
+        ]
       }
     }
   }
@@ -129,10 +134,12 @@ job "patroni" {
       }
 
       template {
-        data        = file("cfg-patroni.yml")
-        destination = "local/patroni.yml"
-        uid         = 1000
-        gid         = 1000
+        data          = file("cfg-patroni.yml")
+        destination   = "local/patroni.yml"
+        uid           = 1000
+        gid           = 1000
+        change_mode   = "signal"
+        change_signal = "SIGHUP"
       }
 
       config {

@@ -1,10 +1,11 @@
 locals {
-  sock = "..${NOMAD_ALLOC_DIR}/data"
+  sock = "..${NOMAD_ALLOC_DIR}/tmp"
   nas  = "/mnt/nas/apps"
+  # TODO: cache mount (see v4 migration)
 
   image = {
-    immich           = "ghcr.io/immich-app/immich-server:v3.4.3"
-    machine-learning = "ghcr.io/immich-app/immich-machine-learning:v3.4.3"
+    immich           = "ghcr.io/immich-app/immich-server:v4.0.1"
+    machine-learning = "ghcr.io/immich-app/immich-machine-learning:v4.0.1"
     valkey           = "docker.io/valkey/valkey:9.2-alpine"
   }
 }
@@ -28,12 +29,6 @@ job "immich" {
     weight    = -100
   }
 
-  update {
-    canary       = 1
-    auto_promote = true
-    auto_revert  = true
-  }
-
   group "immich" {
     network {
       port "server" {
@@ -45,6 +40,12 @@ job "immich" {
         to           = 3003
         host_network = "private"
       }
+    }
+
+    ephemeral_disk {
+      sticky  = true
+      migrate = true
+      size    = 5000
     }
 
     task "server" {
@@ -82,6 +83,7 @@ job "immich" {
           "${local.nas}/immich/encoded-video:/data/encoded-video",
           "${local.nas}/opencloud/storage/users/users/8bdc36f1-6829-443a-bd0e-eb9cfef018a4/Bilder:/libraries/user-1:ro",
           "${local.nas}/gollery:/libraries/user-3:ro",
+          "local:/cache"
         ]
       }
     }
