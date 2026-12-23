@@ -31,6 +31,7 @@
 
     servers {
         trusted_proxies static private_ranges
+        keepalive_idle 5m
     }
 
     # Ensure old connections are closed e.g. on Nomad redeploys
