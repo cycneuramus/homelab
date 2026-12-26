@@ -49,7 +49,7 @@ job "pinepods" {
         volumes = [
           "${local.strg}/downloads:/opt/pinepods/downloads",
           "${local.strg}/backups:/opt/pinepods/backups",
-          "${local.local}:/opt/pinepods/local-media"
+          "${local.local}:/opt/pinepods/local-media:ro"
         ]
       }
     }
