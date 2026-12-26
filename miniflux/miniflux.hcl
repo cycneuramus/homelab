@@ -1,5 +1,5 @@
 locals {
-  image = "ghcr.io/miniflux/miniflux:2.3.6"
+  image = "ghcr.io/miniflux/miniflux:2.3.7"
 }
 
 job "miniflux" {

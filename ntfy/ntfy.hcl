@@ -1,5 +1,5 @@
 locals {
-  image = "docker.io/binwiederhier/ntfy:v2.38.4"
+  image = "docker.io/binwiederhier/ntfy:v2.39.0"
 }
 
 job "ntfy" {

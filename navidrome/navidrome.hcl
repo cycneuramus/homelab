@@ -2,7 +2,7 @@ locals {
   strg     = "/mnt/jfs/navidrome"
   music    = "/mnt/nas/apps/navidrome/music"
   discover = "/mnt/nas/apps/navidrome/discover"
-  image    = "ghcr.io/navidrome/navidrome:0.65.0"
+  image    = "ghcr.io/navidrome/navidrome:0.66.0"
 }
 
 job "navidrome" {

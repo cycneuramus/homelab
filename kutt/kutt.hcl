@@ -1,6 +1,6 @@
 locals {
   image = {
-    kutt   = "docker.io/kutt/kutt:v3.2.6"
+    kutt   = "docker.io/kutt/kutt:v3.2.7"
     valkey = "docker.io/valkey/valkey:9.2-alpine"
   }
 }

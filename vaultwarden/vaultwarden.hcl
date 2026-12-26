@@ -1,6 +1,6 @@
 locals {
   strg  = "/mnt/jfs/vaultwarden"
-  image = "ghcr.io/dani-garcia/vaultwarden:1.37.5-alpine"
+  image = "ghcr.io/dani-garcia/vaultwarden:1.38.0-alpine"
 }
 
 job "vaultwarden" {

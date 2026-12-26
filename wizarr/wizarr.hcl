@@ -1,6 +1,6 @@
 locals {
   strg  = "/mnt/jfs/wizarr"
-  image = "ghcr.io/wizarrrr/wizarr:v2026.12.0"
+  image = "ghcr.io/wizarrrr/wizarr:v2026.12.2"
 }
 
 job "wizarr" {

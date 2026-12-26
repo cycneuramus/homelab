@@ -4,7 +4,7 @@ locals {
 
   image = {
     opencloud = "docker.io/opencloudeu/opencloud:9.1.2"
-    collabora = "docker.io/collabora/code:26.04.6.2.1"
+    collabora = "docker.io/collabora/code:26.04.7.1.1"
   }
 }
 
