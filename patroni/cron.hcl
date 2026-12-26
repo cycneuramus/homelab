@@ -1,6 +1,6 @@
 locals {
   strg  = "/mnt/nas/apps/patroni/apex"
-  image = "docker.io/postgres:17-alpine"
+  image = "docker.io/postgres:19-alpine"
 }
 
 job "cron-patroni" {
