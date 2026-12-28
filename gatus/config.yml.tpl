@@ -102,6 +102,7 @@ endpoints:
 09. Personal|timelimit|svc
 10. Collaboration|collabora|svc
 10. Collaboration|dav|svc
+10. Collaboration|firefox-sync|svc
 10. Collaboration|gickup|job
 10. Collaboration|gist|svc
 10. Collaboration|git|svc
