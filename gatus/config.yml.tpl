@@ -118,6 +118,7 @@ endpoints:
 11. Entertainment|multi-scrobbler|svc
 11. Entertainment|navidrome|svc
 11. Entertainment|pods|svc
+11. Entertainment|pods-ai|svc
 11. Entertainment|roms|svc
 11. Entertainment|tm|svc
 12. Curation|bazarr|svc
