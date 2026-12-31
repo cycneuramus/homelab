@@ -83,6 +83,9 @@ job "stalwart" {
 
         userns = "keep-id"
 
+        # HACK: https://support.stalw.art/t/outboundpolicy-for-notifications-is-hard-coded-to-outboundpolicy-publiconly/2151
+        extra_hosts = ["ntfy.${DOMAIN}:${WAN_IP}"]
+
         sysctl = {
           "net.ipv4.ip_unprivileged_port_start" = "25"
         }
