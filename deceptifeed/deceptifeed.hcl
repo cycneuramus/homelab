@@ -4,39 +4,6 @@ locals {
 }
 
 job "deceptifeed" {
-  # group "deceptimeed" {
-  #   count = 3
-  #
-  #   constraint {
-  #     attribute = "${meta.ingress}"
-  #     value     = "true"
-  #   }
-  #
-  #   constraint {
-  #     distinct_hosts = true
-  #   }
-  #
-  #   task "deceptimeed" {
-  #     driver = "raw_exec"
-  #
-  #     template {
-  #       data        = file(".env")
-  #       destination = "env"
-  #       env         = true
-  #     }
-  #
-  #     template {
-  #       data        = file("entrypoint.sh")
-  #       destination = "local/entrypoint.sh"
-  #       perms       = 755
-  #     }
-  #
-  #     config {
-  #       command = "/local/entrypoint.sh"
-  #     }
-  #   }
-  # }
-
   group "deceptifeed" {
     network {
       port "ssh" {
@@ -102,13 +69,6 @@ job "deceptifeed" {
       }
 
       template {
-        data        = file("config.xml")
-        destination = "/local/config.xml"
-        uid         = 1000
-        gid         = 1000
-      }
-
-      template {
         data        = file("whitelist")
         destination = "/local/whitelist"
         uid         = 1000
@@ -124,7 +84,7 @@ job "deceptifeed" {
         userns = "keep-id"
 
         entrypoint = "/deceptifeed"
-        args       = ["-config", "/local/config.xml"]
+        args       = ["-config", "/data/config.xml"]
 
         volumes = [
           "${local.strg}:/data"
