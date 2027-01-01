@@ -4,7 +4,7 @@ locals {
   pods  = "/mnt/nas/apps/podcasts/ytdl-sub"
   dl    = pathexpand("~/dl/ytdl-sub")
 
-  image = "ghcr.io/jmbannon/ytdl-sub:2026.12.10"
+  image = "ghcr.io/jmbannon/ytdl-sub:2026.12.29"
 }
 
 job "ytdl-sub" {

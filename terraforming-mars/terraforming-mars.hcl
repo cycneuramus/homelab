@@ -1,5 +1,5 @@
 locals {
-  image = "docker.io/andrewsav/terraforming-mars@sha256:b996fd2ff239f04f6649326677c50a586aac2e80ab52dcf5214b137cd0ca9402"
+  image = "docker.io/andrewsav/terraforming-mars@sha256:1d345b80ac701796f1c228912486a3aea3440c89848e637f7eb44c70298bffe4"
   strg  = "..${NOMAD_ALLOC_DIR}/data"
 }
 

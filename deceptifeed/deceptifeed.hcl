@@ -1,6 +1,6 @@
 locals {
   strg  = "/mnt/jfs/deceptifeed"
-  image = "docker.io/deceptifeed/server:0.70.0"
+  image = "docker.io/deceptifeed/server:0.80.0"
 }
 
 job "deceptifeed" {

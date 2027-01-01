@@ -9,7 +9,7 @@ locals {
     radarr   = "ghcr.io/linuxserver/radarr:7.1.2"
     bazarr   = "ghcr.io/linuxserver/bazarr:1.6.3"
     prowlarr = "ghcr.io/linuxserver/prowlarr:3.2.1"
-    sabnzbd  = "ghcr.io/linuxserver/sabnzbd:5.2.0"
+    sabnzbd  = "ghcr.io/linuxserver/sabnzbd:5.2.1"
   }
 }
 
